@@ -28,6 +28,8 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [employeeList, setEmployeeList] = useState<Employee[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -90,6 +92,16 @@ export default function DashboardPage() {
     []
   );
 
+  useEffect(() => {
+    const savedUser = localStorage.getItem("userName");
+
+    if (!savedUser) {
+      router.push("/");
+      return;
+    }
+    inputRef.current?.focus();
+  }, [router]);
+
   const handleLogout = () => {
     localStorage.removeItem("userName");
     dispatch(logout());
@@ -149,6 +161,15 @@ export default function DashboardPage() {
       emp.firstName.toLowerCase().includes(search.toLowerCase())
     );
   }, [allEmployees, search]);
+ 
+  const totalPages = Math.ceil(
+    filteredEmployees.length / itemsPerPage
+  );
+
+  const paginatedEmployees = filteredEmployees.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  ); 
 
   return (
     <main className="min-h-screen bg-gray-100 p-6">
@@ -215,7 +236,7 @@ export default function DashboardPage() {
             </thead>
 
             <tbody>
-              {filteredEmployees.map((emp: Employee, index) => (
+              {paginatedEmployees.map((emp: Employee, index) => (
                 <tr key={emp.id} className="border-b">
                   <td className="p-3">{index + 1}</td>
                   <td className="p-3">{emp.firstName}</td>
@@ -243,6 +264,29 @@ export default function DashboardPage() {
               ))}
             </tbody>
           </table>
+             <div className="mt-4 flex gap-2">
+               <button
+                 onClick={() =>
+                   setCurrentPage((prev) => Math.max(prev - 1, 1))
+                 }
+                 className="border rounded px-3 py-1"
+               >
+                 Prev
+               </button>
+
+               <span>Page {currentPage} of {totalPages}</span>
+
+               <button
+                 onClick={() =>
+                   setCurrentPage((prev) =>
+                     Math.min(prev + 1, totalPages)
+                   )
+                 }
+                 className="border rounded px-3 py-1"
+               >
+                 Next
+               </button>
+             </div>
         </div>
       </div>
     </main>
