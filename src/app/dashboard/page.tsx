@@ -13,6 +13,12 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store/store";
 import { logout } from "@/store/authSlice";
 
+type Employee = {
+  id: number;
+  firstName: string;
+  email: string;
+};
+
 export default function DashboardPage() {
   const employees = useEmployees();
 
@@ -20,7 +26,7 @@ export default function DashboardPage() {
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [employeeList, setEmployeeList] = useState<any[]>([]);
+  const [employeeList, setEmployeeList] = useState<Employee[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   
   const inputRef = useRef<HTMLInputElement>(null);
@@ -126,7 +132,7 @@ export default function DashboardPage() {
     setNewEmail("");
   };
 
-  const handleEditEmployee = (emp: any) => {
+  const handleEditEmployee = (emp: Employee) => {
     setNewName(emp.firstName);
     setNewEmail(emp.email);
     setEditingId(emp.id);
@@ -139,7 +145,7 @@ export default function DashboardPage() {
   };
 
   const filteredEmployees = useMemo(() => {
-    return allEmployees.filter((emp: any) =>
+    return allEmployees.filter((emp: Employee) =>
       emp.firstName.toLowerCase().includes(search.toLowerCase())
     );
   }, [allEmployees, search]);
@@ -209,7 +215,7 @@ export default function DashboardPage() {
             </thead>
 
             <tbody>
-              {filteredEmployees.map((emp: any, index) => (
+              {filteredEmployees.map((emp: Employee, index) => (
                 <tr key={emp.id} className="border-b">
                   <td className="p-3">{index + 1}</td>
                   <td className="p-3">{emp.firstName}</td>
